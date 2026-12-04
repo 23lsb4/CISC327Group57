@@ -70,3 +70,46 @@ returns `409`, and the front member's checkout marks their hold `fulfilled`.
 ```bash
 pytest
 ```
+
+The E2E tests are skipped when no server is running on port 5000.
+
+## Docker
+
+**Prerequisites:** Python 3.11+, and Docker Desktop, OrbStack or Docker Engine
+(check with `docker --version`). Run these from `library-management/`:
+
+```bash
+docker build -t cisc327-a4 .
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+The app is exposed on port **5000** at `http://127.0.0.1:5000`. Press `Ctrl+C`
+to stop it, or find and stop the container from another terminal:
+
+```bash
+docker ps
+docker stop <container-id>
+```
+
+Data is kept **in memory** and does not persist: all books, members and loans
+are lost when the container stops.
+
+On macOS, AirPlay Receiver may already use port 5000. If so, turn it off in
+System Settings > General > AirDrop & Handoff, or use another port as below.
+
+## End-to-End Tests (Playwright)
+
+```bash
+pip install -r requirements.txt
+python -m playwright install chromium
+```
+
+Start the app (`python run.py` or the Docker container, not both), then in a
+second terminal run:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+To test a server on another port, set `E2E_BASE_URL`, e.g.
+`E2E_BASE_URL=http://127.0.0.1:5001 python -m pytest tests/e2e -v --headed`.
